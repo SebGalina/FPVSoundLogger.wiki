@@ -18,9 +18,7 @@ Ce projet est le résultat de cette idée.
 ##### Démo
 [![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=XYwBHS1GdF4)
 [![SoundCloud](https://img.shields.io/badge/SoundCloud-Écouter-orange)](https://on.soundcloud.com/oyk3qiLrCShgnDtLTU)
-[![Lecture](https://github.com/SebGalina/FPVSoundLogger/main/resources/images/waveform.png)](resources/audio/sample.wav)
-
-
+[![Lecture](https://raw.githubusercontent.com/SebGalina/FPVSoundLogger/main/resources/images/waveform.png)](resources/audio/sample.wav)
 
 ## Fonctionnalités
 
@@ -56,7 +54,7 @@ En raison du délai d'initialisation de l'enregistrement des systèmes DJI aprè
 - 🔵 **Index (XXXX)** : Compteur auto-incrémenté (0001, 0002, 0003...)
 - 🟡 **Durée (MM-SS)** : Durée d'enregistrement en minutes/secondes
 
-![DuréesFichiers](resources/images/micAndVideoDuration.png)
+![DuréesFichiers](https://raw.githubusercontent.com/SebGalina/FPVSoundLogger/main/resources/images/micAndVideoDuration.png)
 
 ## Architecture / Vue d'ensemble des composants
 
@@ -64,14 +62,14 @@ En raison du délai d'initialisation de l'enregistrement des systèmes DJI aprè
 
 |  | INMP441 | RP2040-Zero | Module carte SD SPI |
 | - | :-------: | :-----------: | :-------------: |
-| |<img src="resources/images/INMP441.png" height="150"> | <img src="resources/images/rp2040-Zero.png" height="150"> | <img src="resources/images/SDCardModule.png" height="150"> |
+| |<img src="https://raw.githubusercontent.com/SebGalina/FPVSoundLogger/main/resources/images/INMP441.png" height="150"> | <img src="https://raw.githubusercontent.com/SebGalina/FPVSoundLogger/main/resources/images/rp2040-Zero.png" height="150"> | <img src="https://raw.githubusercontent.com/SebGalina/FPVSoundLogger/main/resources/images/SDCardModule.png" height="150"> |
 | Description | L'INMP441 est un microphone MEMS numérique compact qui délivre l'audio via une interface I²S. Il offre une capture audio haute qualité à faible bruit avec un amplificateur et un ADC intégrés | Le Raspberry Pi Pico utilise le microcontrôleur RP2040 double cœur ARM Cortex-M0+ fonctionnant jusqu'à 133 MHz avec 264 Ko de RAM et 2 Mo de flash. Il offre une connectivité riche comme I²C, SPI, UART, PWM, ADC et de puissants blocs PIO pour des protocoles personnalisés. Compact, peu coûteux et facile à programmer en **MicroPython** ou C/C++. | Le module de protection mémoire carte Micro SD TF offre un moyen facile d'ajouter un stockage microSD aux microcontrôleurs. Il utilise un support de carte embarqué et un décalage de niveau pour un fonctionnement sûr 3,3 V–5 V. Idéal pour de grands ensembles de données via SPI. |
 | Taille | 12x14mm | 18x24,5mm | 18x21mm |
 | Poids | 0,36gr | 1,66gr | 1,46gr |
 | AliExpress | [INMP441](https://www.aliexpress.com/item/1005007889064664.html?spm=a2g0o.order_list.order_list_main.142.32325e5blt8IZ0) | [RP20240-Zero](https://www.aliexpress.com/item/1005007650325892.html?spm=a2g0o.order_list.order_list_main.147.32325e5blt8IZ0) | [Module SD TF](https://www.aliexpress.com/item/1005005591145849.html?spm=a2g0o.order_list.order_list_main.152.32325e5blt8IZ0) |
 
 ### Câblage
-![CÂBLAGE](resources/images/wiring.png)
+![CÂBLAGE](https://raw.githubusercontent.com/SebGalina/FPVSoundLogger/main/resources/images/wiring.png)
 
 ### Alternatives
 Une alternative consiste à utiliser le rail 5V de la carte FC pour alimenter le Pi Pico. Le module carte SD SPI peut convertir les signaux de données en niveaux logique 3,3V, lui permettant d'utiliser le rail 5 V du Pi Pico. Cependant, selon la fiche technique de l'[INMP441](resources/datasheet/INMP441.pdf), la tension d'alimentation maximale ne doit pas dépasser 3,63 V, et vous **devez donc l'alimenter depuis le rail régulé 3,3V du Pi Pico**.
@@ -84,11 +82,11 @@ Faites attention à ne pas mettre de colle dans l'orifice d'entrée du microphon
 
 Dans ma version à l'arrache installée dans mon Jeno 5", le module pèse environ 10 g, mais il est bien sûr largement possible de faire beaucoup mieux.
 
-Les pointes de tension peuvent causer des parasites dans l'enregistrement. Je ne l'ai pas encore testé, mais comme mentionné dans la fiche technique de l'[INMP441](resources/datasheet/INMP441.pdf), il est recommandé d'utiliser un petit condensateur céramique de 0,1 µF entre VDD et GND.
+Les pointes de tension peuvent causer des parasites dans l'enregistrement. Je ne l'ai pas encore testé, mais comme mentionné dans la fiche technique de l'[INMP441](https://raw.githubusercontent.com/SebGalina/FPVSoundLogger/main/resources/datasheet/INMP441.pdf), il est recommandé d'utiliser un petit condensateur céramique de 0,1 µF entre VDD et GND.
 
 ##### Exemples
-<img src="resources/images/build_example.png" width="829">
-<img src="resources/images/build_example_2.png" width="829">
+<img src="https://raw.githubusercontent.com/SebGalina/FPVSoundLogger/main/resources/images/build_example.png" width="829">
+<img src="https://raw.githubusercontent.com/SebGalina/FPVSoundLogger/main/resources/images/build_example_2.png" width="829">
 
 
 ## Installation & Configuration
@@ -113,7 +111,7 @@ Les pointes de tension peuvent causer des parasites dans l'enregistrement. Je ne
 - Démarrez l'installation.
 
 
-<img src="resources/images/MicroPythonInstall.png"  width="829">
+<img src="https://raw.githubusercontent.com/SebGalina/FPVSoundLogger/main/resources/images/MicroPythonInstall.png"  width="829">
 
 ##### 4. Redémarrage automatique
 La carte redémarrera avec MicroPython installé.  
@@ -126,7 +124,7 @@ Tapez :
 print(f"WE ARE {'fpv'.upper()}")
 ```
 
-<img src="resources/images/MicroPythonInstalled.png">
+<img src="https://raw.githubusercontent.com/SebGalina/FPVSoundLogger/main/resources/images/MicroPythonInstalled.png">
 
 ##### 6. Fichiers du projet à upload
 ```
@@ -146,8 +144,8 @@ print(f"WE ARE {'fpv'.upper()}")
 
 > **Note :** Cette méthode préserve la structure des dossiers. Le dossier `lib` et son contenu seront téléversés correctement.
 <p align="left">
-<img src="resources/images/lib_upload_to.png">
-<img src="resources/images/lib_main_uploaded.png">
+<img src="https://raw.githubusercontent.com/SebGalina/FPVSoundLogger/main/resources/images/lib_upload_to.png">
+<img src="https://raw.githubusercontent.com/SebGalina/FPVSoundLogger/main/resources/images/lib_main_uploaded.png">
 </p>
 
 ### Configuration TX && Betaflight
@@ -180,7 +178,7 @@ Tout ce que vous devez savoir sur Pinio && PinioBox de Betaflight se trouve [ici
 
 - Configurez un nouveau mode Betaflight pour **USER1**
 
-![test](resources/images/BF_USER1.png)
+![test](https://raw.githubusercontent.com/SebGalina/FPVSoundLogger/main/resources/images/BF_USER1.png)
 
 ### Pour les tests
 
