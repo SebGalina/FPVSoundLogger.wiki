@@ -1,127 +1,126 @@
 # FPVSoundLogger
+Un enregistreur audio embarqué DIY basé sur RP2040-Zero (Raspberry Pi Pico) pour drones FPV. Il utilise un microphone MEMS et un module carte micro SD pour capturer le son, déclenché automatiquement par l'armement Betaflight via PinioBox. Les enregistrements correspondent à la durée des vidéos des DJI Air Unit pour un montage transparent. Comprend la conception matérielle, le code MicroPython et des exemples.
 
-Un enregistreur audio embarqué DIY basé sur un RP2040‑Zero pour drones FPV.
-Il utilise un micro MEMS et un module SD pour capturer le son, déclenché automatiquement via les Pinio et PinioBox à l’armement de Betaflight.
-Les enregistrements correspondent à la durée des vidéos des lunettes DJI pour un montage sans effort.
-Inclut le design matériel, le code MicroPython et des exemples.
 
-Vous aimez ce projet ou le trouvez utile ? Vous pouvez m’offrir un café ☕ pour soutenir son développement.[![Donate](https://img.shields.io/badge/PayPal-Donate-blue.svg)](https://www.paypal.com/donate/?business=9KPSWRNY9UFYL&no_recurring=0&item_name=Enjoy+this+project+or+find+it+useful?+Feel+free+to+buy+me+a+coffee+%E2%98%95+to+support+its+development.&currency_code=EUR)
+###### Vous appréciez ce projet ou le trouvez utile ? N'hésitez pas à m'offrir un café ☕ pour soutenir son développement. [![Faire un don](https://img.shields.io/badge/PayPal-Donate-blue.svg)](https://www.paypal.com/donate/?business=9KPSWRNY9UFYL&no_recurring=0&item_name=Enjoy+this+project+or+find+it+useful?+Feel+free+to+buy+me+a+coffee+%E2%98%95+to+support+its+development.&currency_code=EUR)
 
 
 ## Contexte du projet
 
-J’ai commencé en expérimentant sur l’excellent et prometteur projet [OpenIPC](https://github.com/openipc), motivé par mon goût pour de la bidouille et du code. L’idée de créer un système FPV vidéo open‑source est incroyablement séduisante.
-Mais après de nombreux tests, les freezes et la portée limitée m’ont finalement poussé à passer chez DJI pour voler sans réfléchir.
-(Mais promis — je reviendrai sur OpenIPC !)
+J'ai d'abord commencé à expérimenter avec l'excellent et prometteur projet [OpenIPC](https://github.com/openipc), poussé par mon amour de la bidouille, du code et cette idée d'un système vidéo FPV ouvert est incroyablement séduisante mais après de nombreux tests, les problèmes de freeze et la portée limitée m'ont finalement convaincu de passer sur du DJI pour un vol sans prise de tête et régulier.
+(Mais je promets — je reviendrai à OpenIPC !)
 
-La qualité des enregistrements du DJI O4 Air Unit est excellente mais (parce qu’il y a toujours un “mais”), il n’enregistre pas l’audio et
- l’audio ajoute vraiment quelque chose — que ce soit pour du FPV agressif ou même les vols cinématiques.
+Les DJI O4 Air Unit (lite et pro) offrent une qualité d'enregistrements vidéo embarqués fantastiques mais (car il y a toujours un « mais »), elles n'enregistrent pas l'audio et l'audio apporte vraiment quelque chose de spécial — que ce soit pour du vol FPV agressif ou même en vols cinématiques.
 
-Je voulais donc une solution simple/légère/peu coûteuse, capable d’enregistrer un son de haute qualité et parfaitement* synchronisé avec les enregistrements DJI.
+Je voulais donc une solution simple/légère/peu coûteuse et capable d'enregistrer un audio de haute qualité synchronisé avec les enregistrements des systèmes DJI.
 Ce projet est le résultat de cette idée.
 
 ##### Démo
 [![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=XYwBHS1GdF4)
 [![SoundCloud](https://img.shields.io/badge/SoundCloud-Écouter-orange)](https://on.soundcloud.com/oyk3qiLrCShgnDtLTU)
-[![Play](resources/images/waveform.png)](resources/audio/sample.wav)
+[![Lecture](resources/images/waveform.png)](resources/audio/sample.wav)
+
+
 
 ## Fonctionnalités
 
 - Module autonome
-- Compatible [Betaflight](https://github.com/betaflight/betaflight) / [INAV](https://github.com/iNavFlight/inav)
-- Activation/désactivation de l’enregistrement 
-- Enregistrement automatique via trigger arm/disarm 
-- Audio et vidéo ont la même durée [*](#)
+- Fonctionne avec [Betaflight](https://github.com/betaflight/betaflight)/[INAV](https://github.com/iNavFlight/inav) 
+- Activer/désactiver l'enregistrement
+- Enregistrement automatique via déclenchement armement/désarmement
+- Audio/vidéo partagent la même durée [*](#considération-de-durée)
 
-## Prerequisites
+## Prérequis
 
 - Un contrôleur de vol sous **[Betaflight](https://github.com/betaflight/betaflight)**/**[INAV](https://github.com/iNavFlight/inav)** avec au moins deux sorties Pinio disponibles
-- Un émetteur (TX) capable d’assigner des **canaux AUX (EdgeTX, OpenTX, etc.) 
-- Une sortie stable **3.3V** ou **5V** sur le contrôleur de vol et une **masse commune**
-- A free **switch** or similar to toggle recording modes
-- Basic soldering tools for connecting power, ground, and signal wires and plenty of flux — <u>***flux is life***</u>
+- Un émetteur (TX) et son firmware capable d'assigner des **canaux Aux** (EdgeTX, OpenTX, etc.)
+- Une sortie **3,3V** ou **5V** stable du contrôleur de vol et une **masse commune**
+- Un **interrupteur** libre ou similaire pour activer/désactiver l'enregistrement
+- Tout le nécessaire pour souder proprement afin de connecter le module et du flux parce-que <u>***le flux c'est la vie***</u>
 
-## How It Works
+## Comment ça fonctionne
 
-- Power up the drone — In **Disable** mode module's LED **Red** blinking 🔴
-- Use one of your TX switches to **Enable** recording mode — the LED now blinks **Green** 🟢
-- **Arm**: the module immediately starts **writing audio data** to the SD card, and the LED now blinks **Blue** 🔵
-- **Once disarmed** — whether after a normal end of flight or a dramatic crash — the module **stops recording** and finalizes the audio file with the proper header
-- Remove the SD card and retrieve the **WAV file** that matches the exact flight duration
-- Import the audio into your favorite video editor and drop it on the timeline — it syncs effortlessly with the DJI footage !
+- Branchez la lipo — En mode **Désactivé**, la LED du module clignote en **Rouge** 🔴
+- Utilisez l'interrupteur de votre TX pour **Activer** le mode enregistrement — la LED clignote maintenant en **Vert** 🟢
+- **Armement** : le module commence immédiatement à **écrire les données audio** sur la carte SD, et la LED clignote maintenant en **Bleu** 🔵
+- **Une fois désarmé** — que ce soit à la fin du vol ou d'un crash spectaculaire — le module **stop l'enregistrement** et finalise le fichier audio avec les en-têtes appropriées
+- Retirez la carte SD et récupérez le **fichier WAV** qui correspond exactement [*](#Considération-de-durée) à la durée du vol
+- Importez l'audio dans votre éditeur vidéo favori et déposez-le sur la timeline — il se synchronisera facilement avec la vidéo des systèmes DJI !
 
-###### Duration
-Due to DJI's camera initialization delay after arming, a typical 2 second delta can be observe and you may need to offset the audio track by **0.5-2 seconds** in your editor. 
+###### Considération de durée
+⚠️
+En raison du délai d'initialisation de l'enregistrement des systèmes DJI après l'armement, un décalage typique de **0,5 à 2 secondes** peut être observé et vous devrez peut-être décaler légèremet la piste audio dans votre logiciel de monatge vidéo. 
+⚠️
 
-**Format:** `rec_XXXX_MM-SS.wav`
-- 🔵 **Index (XXXX)**: Auto-incremented counter (0001, 0002, 0003...)
-- 🟡 **Duration (MM-SS)**: Recording length in minutes and seconds
+**Format :** `rec_XXXX_MM-SS.wav`
+- 🔵 **Index (XXXX)** : Compteur auto-incrémenté (0001, 0002, 0003...)
+- 🟡 **Durée (MM-SS)** : Durée d'enregistrement en minutes/secondes
 
-![FilesDurations](resources/images/micAndVideoDuration.png)
+![DuréesFichiers](resources/images/micAndVideoDuration.png)
 
-## Architecture / Hardware Overview
+## Architecture / Vue d'ensemble des composants
 
-### Components
+### Composants
 
-|  | INMP441 | RP2040-Zero | SD Card SPI Module |
+|  | INMP441 | RP2040-Zero | Module carte SD SPI |
 | - | :-------: | :-----------: | :-------------: |
 | |<img src="resources/images/INMP441.png" height="150"> | <img src="resources/images/rp2040-Zero.png" height="150"> | <img src="resources/images/SDCardModule.png" height="150"> |
-| Description | The INMP441 is a compact digital MEMS microphone that outputs audio through an I²S interface.It delivers low‑noise, high‑quality audio capture with a built‑in amplifier and ADC | The Raspberry Pi Pico uses the RP2040 dual‑core ARM Cortex‑M0+ microcontroller running at up to 133 MHz with 264 KB RAM and 2 MB flash.It offers rich connectivity like I²C, SPI, UART, PWM, ADC, and powerful PIO blocks for custom protocols.Compact, low‑cost, and easy to program in **MicroPython** or C/C++.| Micro SD TF Card Memory Shield Module provides an easy way to add microSD storage to microcontrollers.It uses an onboard card socket and level shifting for safe 3.3 V–5 V operation.Ideal for large dataqqsets via SPI. |
-| Size | 12x14mm | 18x24.5mm | 18x21mm |
-| Weight | 0.36gr | 1.66gr | 1.46gr |
-| AliExpress | [INMP441](https://www.aliexpress.com/item/1005007889064664.html?spm=a2g0o.order_list.order_list_main.142.32325e5blt8IZ0) | [RP20240-Zero](https://www.aliexpress.com/item/1005007650325892.html?spm=a2g0o.order_list.order_list_main.147.32325e5blt8IZ0) | [SD TF Module](https://www.aliexpress.com/item/1005005591145849.html?spm=a2g0o.order_list.order_list_main.152.32325e5blt8IZ0) |
+| Description | L'INMP441 est un microphone MEMS numérique compact qui délivre l'audio via une interface I²S. Il offre une capture audio haute qualité à faible bruit avec un amplificateur et un ADC intégrés | Le Raspberry Pi Pico utilise le microcontrôleur RP2040 double cœur ARM Cortex-M0+ fonctionnant jusqu'à 133 MHz avec 264 Ko de RAM et 2 Mo de flash. Il offre une connectivité riche comme I²C, SPI, UART, PWM, ADC et de puissants blocs PIO pour des protocoles personnalisés. Compact, peu coûteux et facile à programmer en **MicroPython** ou C/C++. | Le module de protection mémoire carte Micro SD TF offre un moyen facile d'ajouter un stockage microSD aux microcontrôleurs. Il utilise un support de carte embarqué et un décalage de niveau pour un fonctionnement sûr 3,3 V–5 V. Idéal pour de grands ensembles de données via SPI. |
+| Taille | 12x14mm | 18x24,5mm | 18x21mm |
+| Poids | 0,36gr | 1,66gr | 1,46gr |
+| AliExpress | [INMP441](https://www.aliexpress.com/item/1005007889064664.html?spm=a2g0o.order_list.order_list_main.142.32325e5blt8IZ0) | [RP20240-Zero](https://www.aliexpress.com/item/1005007650325892.html?spm=a2g0o.order_list.order_list_main.147.32325e5blt8IZ0) | [Module SD TF](https://www.aliexpress.com/item/1005005591145849.html?spm=a2g0o.order_list.order_list_main.152.32325e5blt8IZ0) |
 
-### Wiring
-![WIRING](resources/images/wiring.png)
+### Câblage
+![CÂBLAGE](resources/images/wiring.png)
 
 ### Alternatives
-An alternative is to use the FC’s 5 V rail to power the Pi Pico. The SD Card SPI module can convert data signals to 3.3 V levels, allowing it to use the Pi Pico’s 5 V rail. However, according to the [INMP441](resources/datasheet/INMP441.pdf) datasheet, the maximum supply voltage must not exceed 3.63 V, so **you must power it from the Pi Pico’s 3.3 V rail**.
+Une alternative consiste à utiliser le rail 5V de la carte FC pour alimenter le Pi Pico. Le module carte SD SPI peut convertir les signaux de données en niveaux logique 3,3V, lui permettant d'utiliser le rail 5 V du Pi Pico. Cependant, selon la fiche technique de l'[INMP441](resources/datasheet/INMP441.pdf), la tension d'alimentation maximale ne doit pas dépasser 3,63 V, et vous **devez donc l'alimenter depuis le rail régulé 3,3V du Pi Pico**.
 
-## Build 
+## Construction 
 
-In the interest of keeping things lightweight and considering the very low current required for the system to operate, 28‑AWG silicone cable is more than sufficient, and you shouldn’t add more than 1 g to the whole setup.I cut and glued a small foam circle — the kind you find at the bottom of FC/ESC boxes, as dense as possible — to make a windscreen/pop filter.
+Dans un souci de légèreté et compte tenu du très faible courant nécessaire au fonctionnement du module, du câble silicone 28 AWG est largement suffisant, et vous ne devriez pas ajouter plus de 1 g à l'ensemble. J'ai découpé et collé un petit cercle de mousse — le genre que l'on trouve au fond des boîtes FC/ESC, aussi dense que possible — pour faire office de bonette/filtre anti-pop.
 
-Be careful not to get any glue into the microphone’s input opening.To keep everything in place, I used a ridiculously heavy piece of heat‑shrink tubing to “thermal‑zipper” the whole thing, along with a bit of hot glue (B7000 is obviously the best option, though hard to find) to secure the small 4‑pin JST connector against the assembly.
+Faites attention à ne pas mettre de colle dans l'orifice d'entrée du microphone. Pour maintenir le tout en place, j'ai utilisé un morceau bien balèse de gaine thermorétractable pour « thermo-zipper » le tout, ainsi qu'un peu de colle chaude (la B7000 est évidemment la meilleure option, mais dur à trouver) pour maintenir en place le connecteur JST à 4 broches contre le tout.
 
-In my rough version installed in my Jeno 5", the module weighs about 10 g, but it’s definitely possible to do much better.
+Dans ma version à l'arrache installée dans mon Jeno 5", le module pèse environ 10 g, mais il est bien sûr largement possible de faire beaucoup mieux.
 
-A voltage spike can cause parasitic artifacts in the recording. I haven’t tested this yet, but as mentioned in the [INMP441](resources/datasheet/INMP441.pdf) datasheet it is recommended to use a small 0.1 µF ceramic capacitor between VDD and GND.
+Les pointes de tension peuvent causer des parasites dans l'enregistrement. Je ne l'ai pas encore testé, mais comme mentionné dans la fiche technique de l'[INMP441](resources/datasheet/INMP441.pdf), il est recommandé d'utiliser un petit condensateur céramique de 0,1 µF entre VDD et GND.
 
-##### Examples
+##### Exemples
 <img src="resources/images/build_example.png" width="829">
 <img src="resources/images/build_example_2.png" width="829">
 
 
 ## Installation & Configuration
 
-### Pi Pico: Flashing MicroPython on an RP2040 with Thonny
+### Pi Pico : Flasher MicroPython sur un RP2040 avec Thonny
 
-##### 1. Install Thonny
-- Download and install [Thonny](https://thonny.org/) from the official website.  
-- Open [Thonny](https://thonny.org/).
+##### 1. Installer Thonny
+- Téléchargez et installez [Thonny](https://thonny.org/) depuis le site officiel.  
+- Ouvrez [Thonny](https://thonny.org/).
 
-##### 2. Put the RP2040 board into bootloader mode
-- Plug in the board **while holding the BOOTSEL button**.  
-- Release the button once connected: the board should appear as a USB drive named **RPI-RP2**.
+##### 2. Mettre la carte RP2040 en mode bootloader
+- Branchez la carte **tout en maintenant le bouton BOOTSEL enfoncé**.  
+- Relâchez le bouton une fois connecté : la carte devrait apparaître comme un lecteur USB nommé **RPI-RP2**.
 
-##### 3. Install MicroPython from [Thonny](https://thonny.org/)
-- In Thonny, go to:  
-  **Tools → Options… → Interpreter**  
-- Select:  
+##### 3. Installer MicroPython depuis [Thonny](https://thonny.org/)
+- Dans Thonny, allez à :  
+  **Outils → Options… → Interpréteur**  
+- Sélectionnez :  
   **MicroPython (Raspberry Pi Pico / RP2040)**  
-- Click **Install or update MicroPython**.  
-- Select your **RPI-RP2** device.  
-- Start the installation.
+- Cliquez sur **Installer ou mettre à jour MicroPython**.  
+- Sélectionnez votre périphérique **RPI-RP2**.  
+- Démarrez l'installation.
 
 
 <img src="resources/images/MicroPythonInstall.png"  width="829">
 
-##### 4. Automatic restart
-The board will reboot with MicroPython installed.  
-[Thonny](https://thonny.org/) should now display a `>>>` prompt.
+##### 4. Redémarrage automatique
+La carte redémarrera avec MicroPython installé.  
+[Thonny](https://thonny.org/) devrait maintenant afficher une invite `>>>`.
 
-##### 5. Quick test
-Type:
+##### 5. Test rapide
+Tapez :
 
 ```python
 print(f"WE ARE {'fpv'.upper()}")
@@ -129,66 +128,66 @@ print(f"WE ARE {'fpv'.upper()}")
 
 <img src="resources/images/MicroPythonInstalled.png">
 
-##### 6. Project files to upload
+##### 6. Fichiers du projet à upload
 ```
-├── main.py                    # Main application (auto-runs on boot)
+├── main.py                    # Script principal (s'exécute automatiquement au démarrage)
    └── lib/
-       ├── sdcard.py              # SD card driver
-       └── fpv_sound_logger.py    # Core logger class
+       ├── sdcard.py              # Pilote de carte SD
+       └── fpv_sound_logger.py    # Classe principale
 ```
 
-- In Thonny, go to **View > Files**
-- In your computer's file panel (left side), navigate to your project folder
-- Select the `lib` folder
-- Right-click → **"Upload to /"**
-- Then select `main.py`
-- Right-click → **"Upload to /"**
-- Thonny will upload the entire structure automatically
+- Dans Thonny, allez à **Affichage > Fichiers**
+- Dans le panneau des fichiers de votre ordinateur (côté gauche), naviguez vers votre dossier de projet cloner
+- Sélectionnez le dossier `lib`
+- Clic droit → **"Téléverser vers /"**
+- Puis sélectionnez `main.py`
+- Clic droit → **"Téléverser vers /"**
+- Thonny téléversera automatiquement toute la structure
 
-> **Note:** This method preserves the folder structure. The `lib` folder and its contents will be uploaded correctly.
+> **Note :** Cette méthode préserve la structure des dossiers. Le dossier `lib` et son contenu seront téléversés correctement.
 <p align="left">
 <img src="resources/images/lib_upload_to.png">
 <img src="resources/images/lib_main_uploaded.png">
 </p>
 
-### TX && Betaflight configuration
+### Configuration TX && Betaflight
 
-All you need to know about Betaflight's Pinio && PinioBox can be found [here](https://www.betaflight.com/docs/wiki/guides/current/Pinio-and-PinioBox), I also got some excellent advice from Betaflight’s [official discord](https://discord.betaflight.com/)
+Tout ce que vous devez savoir sur Pinio && PinioBox de Betaflight se trouve [ici](https://www.betaflight.com/docs/wiki/guides/current/Pinio-and-PinioBox), j'ai également obtenu d'excellents conseils sur le [discord officiel](https://discord.betaflight.com/) de Betaflight
 
-- You'll need to configure AUX channel on your TX to Enable/Disable recording
+- Vous devrez configurer un canal AUX sur votre TX pour Activer/Désactiver l'enregistrement
 
-    > I configured it to use the center position of an three-position switch mapped to AUX6 on my Radiomaster Pocket running on EdgeTX.
+    > Je l'ai configuré pour utiliser la position centrale d'un interrupteur à trois positions mappé sur AUX6 sur ma Radiomaster Pocket fonctionnant sous EdgeTX.
 
-- Provide a **common ground** from the flight controller to the module, along with a clean **3.3V** or [5V supply](#Alternatives)
+- Fournissez au module une **masse commune** depuis le contrôleur de vol ainsi qu'une alimentation **3,3V** ou [5V](#alternatives)
 
-    > On my JHEMCU GF20F722, I used the 3.3V rail that was originally intended for a DSM receiver.
+    > Sur ma carte FC JHEMCU GF20F722, j'ai utilisé le rail 3,3V qui était initialement prévu pour un RX DSM.
 
-- Configure your flight controller’s Pinio outputs using CLI to deliver the required logic levels:
+- Configurez les sorties Pinio de votre contrôleur de vol en utilisant le CLI de Betaflight pour fournir les niveaux logiques requis :
 
-    - One Pinio controls record enable/disable
+    - Une Pinio pour le contrôle d'activation/désactivation de l'enregistrement
 
-    - The second Pinio follows the arm/disarm sequence to automatically start and stop recording.
+    - La seconde suivra la séquence d'armement/désarmement pour démarrer et arrêter automatiquement l'enregistrement.
 
     > [...]
     > 
-    > resource pinio 1 B10          # remap RX3 pad
+    > resource pinio 1 B10          # remapper le pad RX3
     > 
-    > resource pinio 2 B11          # remap TX3 pad
+    > resource pinio 2 B11          # remapper le pad TX3
     > 
-    > set pinio_config = 1,129,1,1  # High level for _pinio 1_ and inverted for _pinio 2_
+    > set pinio_config = 1,129,1,1  # Niveau haut pour _pinio 1_ et inversé pour _pinio 2_
     > 
-    > set pinio_box = 40,0,255,255  # ID 40 mean BOXUSER1 and ID 0 Arm/Disarms
+    > set pinio_box = 40,0,255,255  # ID 40 signifie BOXUSER1 et ID 0 Arme/Désarme
 
-- Configure a new mode for USER1
+- Configurez un nouveau mode Betaflight pour **USER1**
 
 ![test](resources/images/BF_USER1.png)
 
-### For testing purposes
+### Pour les tests
 
-Even if the 3.3 V or 5 V rail used to power the recorder is active while [Betaflight](https://github.com/betaflight/betaflight) is connected via USB, you still won’t be able to start the recording. The [Betaflight](https://github.com/betaflight/betaflight) safety flags will prevent the drone from arming.
+Même si le rail 3,3V ou 5V utilisé pour alimenter l'enregistreur est actif pendant que [Betaflight](https://github.com/betaflight/betaflight) est connecté via USB, vous ne pourrez toujours pas démarrer l'enregistrement. Les flags de sécurité de [Betaflight](https://github.com/betaflight/betaflight) empêcheront le drone de s'armer.
 
-Because of this, even with the ***MOTOR_STOP*** option enabled in the Motors tab, the brushless motors may still start spinning. As a result, you will always have motor or propeller noise in your recordings — never any silence. And if you need to speak into the microphone, **be careful**… or make sure to shout loud enough! ^^
+Pour réellement tester  il faut connecter une Lipo et même avec l'option ***MOTOR_STOP*** activée dans l'onglet Moteurs, les moteurs brushless peuvent toujours commencer à tourner. Par conséquent, vous aurez toujours du bruit de moteur ou d'hélices dans vos enregistrements — jamais de silence. Et si vous voulez enregistrer votre voix **faites attention en vous approchant**… ou gueuler bien fort ! ^^
 
 
-###### TODO
-A lot ...!?
+###### À FAIRE
+Plein plein...!?
