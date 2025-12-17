@@ -18,7 +18,7 @@ Ce projet est le résultat de cette idée.
 ##### Démo
 [![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=XYwBHS1GdF4)
 [![SoundCloud](https://img.shields.io/badge/SoundCloud-Écouter-orange)](https://on.soundcloud.com/oyk3qiLrCShgnDtLTU)
-[![Lecture](resources/images/waveform.png)](resources/audio/sample.wav)
+[![Lecture](https://github.com/SebGalina/FPVSoundLogger/main/resources/images/waveform.png)](resources/audio/sample.wav)
 
 
 
